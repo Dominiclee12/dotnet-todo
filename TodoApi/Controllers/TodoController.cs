@@ -56,5 +56,18 @@ namespace TodoApi.Controllers
 
             return Ok(updateTodo);
         }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteTodo(int id)
+        {
+            var deleteTodo = await todoService.DeleteTodoAsync(id);
+
+            if (deleteTodo == null)
+            {
+                return NotFound();
+            }
+
+            return NoContent();
+        }
     }
 }

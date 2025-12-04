@@ -46,4 +46,17 @@ public class TodoService : ITodoService
 
         return updateTodo;
     }
+
+    public async Task<Todo> DeleteTodoAsync(int id)
+    {
+        var deleteTodo = await context.Todos.FindAsync(id);
+
+        if (deleteTodo == null)
+            return null;
+
+        context.Todos.Remove(deleteTodo);
+        await context.SaveChangesAsync();
+
+        return deleteTodo;
+    }
 }
