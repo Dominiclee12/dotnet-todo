@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using TodoApi.Dtos;
+using TodoApi.Models;
 using TodoApi.Services;
 
 namespace TodoApi.Controllers
@@ -36,6 +37,24 @@ namespace TodoApi.Controllers
             var newTodo = await todoService.CreateTodoAsync(request.Title);
 
             return Ok(newTodo);
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateTodo(int id, [FromBody] TodoUpdateDto request)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var updateTodo = await todoService.UpdateTodoAsync(id, request);
+
+            if (updateTodo == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(updateTodo);
         }
     }
 }

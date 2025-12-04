@@ -1,6 +1,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using TodoApi.Data;
+using TodoApi.Dtos;
 using TodoApi.Models;
 
 namespace TodoApi.Services;
@@ -29,5 +30,20 @@ public class TodoService : ITodoService
         await context.SaveChangesAsync();
 
         return newTodo;
+    }
+
+    public async Task<Todo> UpdateTodoAsync(int id, TodoUpdateDto request)
+    {
+        var updateTodo = await context.Todos.FindAsync(id);
+
+        if (updateTodo == null)
+            return null;
+
+        // if title is null, keep existing
+        updateTodo.Title = string.IsNullOrWhiteSpace(request.Title) ? updateTodo.Title : request.Title;
+        updateTodo.Completed = request.Completed;
+        await context.SaveChangesAsync();
+
+        return updateTodo;
     }
 }
