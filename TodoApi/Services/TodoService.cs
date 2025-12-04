@@ -14,6 +14,13 @@ public class TodoService : ITodoService
         this.context = context;
     }
     
+    public async Task<IEnumerable<Todo>> GetTodosAsync()
+    {
+        var todos = await context.Todos.ToListAsync();
+
+        return todos;
+    }
+    
     public async Task<Todo> CreateTodoAsync(string title)
     {
         var newTodo = new Todo { Title = title };
