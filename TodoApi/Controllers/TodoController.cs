@@ -17,6 +17,7 @@ namespace TodoApi.Controllers
             this.todoService = todoService;
         }
 
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetTodos()
         {

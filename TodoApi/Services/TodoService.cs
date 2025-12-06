@@ -20,7 +20,10 @@ public class TodoService : ITodoService
     
     public async Task<IEnumerable<Todo>> GetTodosAsync()
     {
-        var todos = await context.Todos.ToListAsync();
+        var userId = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var parseToGuid = Guid.Parse(userId);
+
+        var todos = await context.Todos.Where(t => t.UserId == parseToGuid).ToListAsync();
 
         return todos;
     }
