@@ -1,4 +1,5 @@
 using System;
+using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using TodoApi.Data;
 using TodoApi.Dtos;
@@ -9,10 +10,12 @@ namespace TodoApi.Services;
 public class TodoService : ITodoService
 {
     private readonly AppDbContext context;
+    private readonly IHttpContextAccessor httpContextAccessor;
 
-    public TodoService(AppDbContext context)
+    public TodoService(AppDbContext context, IHttpContextAccessor httpContextAccessor)
     {
         this.context = context;
+        this.httpContextAccessor = httpContextAccessor;
     }
     
     public async Task<IEnumerable<Todo>> GetTodosAsync()
@@ -24,7 +27,11 @@ public class TodoService : ITodoService
     
     public async Task<Todo> CreateTodoAsync(string title)
     {
-        var newTodo = new Todo { Title = title };
+        // Getting the user claim id
+        var userId = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var parseToGuid = Guid.Parse(userId);
+        
+        var newTodo = new Todo { Title = title, UserId = parseToGuid};
 
         context.Todos.Add(newTodo);
         await context.SaveChangesAsync();

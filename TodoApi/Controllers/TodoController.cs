@@ -1,8 +1,7 @@
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TodoApi.Dtos;
-using TodoApi.Models;
 using TodoApi.Services;
 
 namespace TodoApi.Controllers
@@ -26,6 +25,7 @@ namespace TodoApi.Controllers
             return Ok(todos);
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> CreateTodo([FromBody] TodoCreateDto request)
         {
