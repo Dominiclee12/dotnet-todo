@@ -68,7 +68,7 @@ public class AuthService : IAuthService
 
         var tokenDescriptor = new JwtSecurityToken(
             issuer: config.GetValue<string>("JwtSettings:Issuer"),
-            audience: config.GetValue<string>("JwtSettings.Audience"),
+            audience: config.GetValue<string>("JwtSettings:Audience"),
             claims: claims,
             expires: DateTime.UtcNow.AddHours(1),
             signingCredentials: creds
