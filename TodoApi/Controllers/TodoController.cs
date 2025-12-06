@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -40,9 +41,20 @@ namespace TodoApi.Controllers
             return Ok(newTodo);
         }
 
+        [Authorize]
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateTodo(int id, [FromBody] TodoUpdateDto request)
         {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var todos = await todoService.GetTodosAsync();
+
+            var owner = todos.FirstOrDefault(t => t.Id == id);
+
+            if (owner == null)
+            {
+                return Unauthorized("You are not allowed to edit this item.");
+            }
+
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
@@ -58,9 +70,20 @@ namespace TodoApi.Controllers
             return Ok(updateTodo);
         }
 
+        [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTodo(int id)
         {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var todos = await todoService.GetTodosAsync();
+
+            var owner = todos.FirstOrDefault(t => t.Id == id);
+
+            if (owner == null)
+            {
+                return Unauthorized("You are not allowed to delete this item.");
+            }
+
             var deleteTodo = await todoService.DeleteTodoAsync(id);
 
             if (deleteTodo == null)
