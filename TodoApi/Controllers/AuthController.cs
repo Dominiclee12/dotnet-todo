@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TodoApi.Dtos;
 using TodoApi.Models;
@@ -17,20 +18,25 @@ namespace TodoApi.Controllers
         }
         
         [HttpPost("register")]
-        public async Task<ActionResult<User>> Register(UserDto request)
+        public async Task<IActionResult> Register(UserDto request)
         {
-            var user = await authService.RegisterAsync(request);
+            if (string.IsNullOrWhiteSpace(request.Password))
+            {
+                return BadRequest("Password cannot be empty.");
+            }
 
-            if (user == null)
+            var token = await authService.RegisterAsync(request);
+
+            if (token == null)
             {
                 return BadRequest("User already exists.");
             }
 
-            return Ok(user);
+            return Ok(new { message = "Successfully registered.", token = token });
         }
 
         [HttpPost("login")]
-        public async Task<ActionResult<string>> Login(UserDto request)
+        public async Task<IActionResult> Login(UserDto request)
         {
             var token = await authService.LoginAsync(request);
 
@@ -39,7 +45,7 @@ namespace TodoApi.Controllers
                 return Unauthorized("Invalid email or password.");
             }
 
-            return Ok(token);
+            return Ok(new { message = "Successfully login.", token = token});
         }
     }
 }

@@ -20,10 +20,8 @@ public class TodoService : ITodoService
     
     public async Task<IEnumerable<Todo>> GetTodosAsync()
     {
-        var userId = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var parseToGuid = Guid.Parse(userId);
-
-        var todos = await context.Todos.Where(t => t.UserId == parseToGuid).ToListAsync();
+        var userGuid = GetCurrentUserId();
+        var todos = await context.Todos.Where(t => t.UserId == userGuid).OrderByDescending(t => t.Id).ToListAsync();
 
         return todos;
     }
@@ -31,10 +29,8 @@ public class TodoService : ITodoService
     public async Task<Todo> CreateTodoAsync(string title)
     {
         // Getting the user claim id
-        var userId = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var parseToGuid = Guid.Parse(userId);
-        
-        var newTodo = new Todo { Title = title, UserId = parseToGuid};
+        var userGuid = GetCurrentUserId();
+        var newTodo = new Todo { Title = title, UserId = userGuid};
 
         context.Todos.Add(newTodo);
         await context.SaveChangesAsync();
@@ -44,10 +40,10 @@ public class TodoService : ITodoService
 
     public async Task<Todo> UpdateTodoAsync(int id, TodoUpdateDto request)
     {
-        var updateTodo = await context.Todos.FindAsync(id);
+        var userGuid = GetCurrentUserId();
+        var updateTodo = await context.Todos.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userGuid);
 
-        if (updateTodo == null)
-            return null;
+        if (updateTodo == null) return null;
 
         // if title is null, keep existing
         updateTodo.Title = string.IsNullOrWhiteSpace(request.Title) ? updateTodo.Title : request.Title;
@@ -59,14 +55,24 @@ public class TodoService : ITodoService
 
     public async Task<Todo> DeleteTodoAsync(int id)
     {
-        var deleteTodo = await context.Todos.FindAsync(id);
+        var userGuid = GetCurrentUserId();
+        var deleteTodo = await context.Todos.FirstOrDefaultAsync(t => t.Id == id && t.UserId == userGuid);
 
-        if (deleteTodo == null)
-            return null;
+        if (deleteTodo == null) return null;
 
         context.Todos.Remove(deleteTodo);
         await context.SaveChangesAsync();
 
         return deleteTodo;
+    }
+
+    private Guid GetCurrentUserId()
+    {
+        var userIdStr = httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userIdStr) || !Guid.TryParse(userIdStr, out var userGuid))
+        {
+            throw new InvalidOperationException("User is not authenticated.");
+        }
+        return userGuid;
     }
 }

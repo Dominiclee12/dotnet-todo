@@ -35,7 +35,7 @@ public class AuthService : IAuthService
         return GenerateToken(user);
     }
 
-    public async Task<User> RegisterAsync(UserDto request)
+    public async Task<string> RegisterAsync(UserDto request)
     {
         if (await context.Users.AnyAsync(u => u.Email == request.Email))
         {
@@ -51,7 +51,7 @@ public class AuthService : IAuthService
         context.Users.Add(user);
         await context.SaveChangesAsync();
 
-        return user;
+        return GenerateToken(user);
     }
 
     private string GenerateToken(User user)

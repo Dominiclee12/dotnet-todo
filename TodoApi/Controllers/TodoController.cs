@@ -9,6 +9,7 @@ namespace TodoApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class TodoController : ControllerBase
     {
         private readonly ITodoService todoService;
@@ -18,7 +19,6 @@ namespace TodoApi.Controllers
             this.todoService = todoService;
         }
 
-        [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetTodos()
         {
@@ -27,9 +27,8 @@ namespace TodoApi.Controllers
             return Ok(todos);
         }
 
-        [Authorize]
         [HttpPost]
-        public async Task<IActionResult> CreateTodo([FromBody] TodoCreateDto request)
+        public async Task<IActionResult> CreateTodo(TodoCreateDto request)
         {
             if (!ModelState.IsValid || string.IsNullOrWhiteSpace(request.Title))
             {
@@ -41,20 +40,9 @@ namespace TodoApi.Controllers
             return Ok(newTodo);
         }
 
-        [Authorize]
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateTodo(int id, [FromBody] TodoUpdateDto request)
+        public async Task<IActionResult> UpdateTodo(int id, TodoUpdateDto request)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var todos = await todoService.GetTodosAsync();
-
-            var owner = todos.FirstOrDefault(t => t.Id == id);
-
-            if (owner == null)
-            {
-                return Unauthorized("You are not allowed to edit this item.");
-            }
-
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
@@ -70,20 +58,9 @@ namespace TodoApi.Controllers
             return Ok(updateTodo);
         }
 
-        [Authorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTodo(int id)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var todos = await todoService.GetTodosAsync();
-
-            var owner = todos.FirstOrDefault(t => t.Id == id);
-
-            if (owner == null)
-            {
-                return Unauthorized("You are not allowed to delete this item.");
-            }
-
             var deleteTodo = await todoService.DeleteTodoAsync(id);
 
             if (deleteTodo == null)
